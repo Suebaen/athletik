@@ -247,6 +247,76 @@ a { color: var(--accent); }
 .rx strong { font-size: 1.05rem; }
 .ex-notes { font-size: 0.9rem; color: var(--muted); }
 
+/* Exercise animations --------------------------------------------------- */
+
+.anim-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0 -8px;
+}
+.anim-toggle::before { content: "▶"; font-size: 0.7em; }
+.anim-toggle[aria-expanded="true"]::before { content: "▼"; }
+
+.anim {
+  --hint: var(--accent);
+  margin-top: 8px;
+  padding: 6px 4px 4px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.anim.cat-jump { --hint: var(--cat-jump); }
+.anim.cat-strength { --hint: var(--cat-strength); }
+.anim.cat-core { --hint: var(--cat-core); }
+.anim.cat-prevention { --hint: var(--cat-prevention); }
+.anim.cat-skill { --hint: var(--cat-skill); }
+
+.anim-svg { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; cursor: pointer; }
+.anim-caption {
+  min-height: 2.9em;
+  margin: 4px 2px 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.anim-controls { display: flex; gap: 8px; margin-top: 4px; }
+.anim-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.anim-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* Shapes. No CSS opacity here: the frames set the opacity attribute. */
+.a-ground { stroke: var(--muted); stroke-width: 2; fill: none; }
+.a-prop { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.5; }
+.a-prop-line { stroke: var(--muted); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.a-bar { fill: var(--muted); }
+.a-plate { fill: var(--surface-2); stroke: var(--muted); stroke-width: 2; }
+.a-db-bar { stroke: var(--muted); stroke-width: 3; fill: none; }
+.a-db-end { stroke: var(--muted); stroke-width: 8; fill: none; }
+.a-lm-bar { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; fill: none; }
+.a-lm-plate { stroke: var(--muted); stroke-width: 6; fill: none; }
+.a-fig { stroke: var(--text); stroke-width: 4.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.a-fig.a-far { stroke: var(--muted); }
+.a-fig.a-head { fill: var(--text); stroke: none; }
+.a-fig.a-pale { stroke: var(--muted); stroke-opacity: 0.55; }
+.a-fig.a-pale.a-head { fill: var(--muted); fill-opacity: 0.55; stroke: none; }
+.a-hint { stroke: var(--hint); stroke-width: 1.8; stroke-dasharray: 4 4; fill: none; }
+.a-arrow { stroke: var(--hint); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.a-label { fill: var(--hint); font-size: 13px; font-weight: 700; } /* tests/anim.test.js assumes 13 */
+.a-label-static { fill: var(--muted); font-weight: 600; }
+.a-muscle { stroke: var(--hint); stroke-width: 7; stroke-linecap: round; stroke-opacity: 0.85; fill: none; }
+.a-disc { fill: var(--hint); }
+.a-band { stroke: var(--hint); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.a-target { stroke: var(--hint); stroke-width: 2; fill: none; }
+
 .pair {
   border: 2px solid var(--accent);
   background: linear-gradient(var(--accent-soft), var(--surface) 90px);

@@ -4,7 +4,7 @@
 //
 // RELEASE: bump VERSION for every deploy, otherwise phones keep the old files.
 
-const VERSION = '2026-11-25.3';
+const VERSION = '2026-12-01.1';
 const CACHE = `athletik-${VERSION}`;
 
 const ASSETS = [
@@ -17,8 +17,11 @@ const ASSETS = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'js/anim.js',
+  'js/animview.js',
   'js/app.js',
   'js/db.js',
+  'js/exercise-anims.js',
   'js/jump.js',
   'js/logs.js',
   'js/mp4.js',
@@ -68,7 +71,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // App navigation (any path inside the scope) → the cached app shell.
-    if (req.mode === 'navigate') {
+    // Developer pages under dev/ are not cached and load from the network.
+    if (req.mode === 'navigate' && !url.pathname.includes('/dev/')) {
       return (await cache.match('index.html')) ?? fetch(req);
     }
     const cached = await cache.match(req, { ignoreSearch: true });

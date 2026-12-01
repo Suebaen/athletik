@@ -9,6 +9,8 @@ import {
 import { el } from '../ui.js';
 import { parseDecimal, parseIntOrNull, formatDecimal, formatSet } from '../util.js';
 import * as logs from '../logs.js';
+import { EXERCISE_ANIMS, hasAnim } from '../exercise-anims.js';
+import { createAnimView } from '../animview.js';
 
 const DEFAULT_NOTES = {
   rest: 'Erholung.',
@@ -189,7 +191,40 @@ function exerciseHead(sc, exercise, { compact = false } = {}) {
     el('div', { class: 'rx' },
       el('strong', { text: prescriptionText(exercise, sets) }),
       exercise.restSeconds != null && el('span', { class: 'muted', text: ` · Pause ${formatRest(exercise.restSeconds)}` })),
-    exercise.notes && el('p', { class: 'ex-notes', text: exercise.notes }));
+    exercise.notes && el('p', { class: 'ex-notes', text: exercise.notes }),
+    animToggle(exercise));
+}
+
+/**
+ * "Übung zeigen": expands a looping stick-figure animation below the
+ * exercise. Only for ids that have one (imported plans may add new ids).
+ * The SVG is created on the first tap and torn down when collapsed.
+ */
+function animToggle(exercise) {
+  if (!hasAnim(exercise.id)) return null;
+  const slot = el('div', { class: 'anim-slot' });
+  let view = null;
+  const button = el('button', {
+    type: 'button', class: 'btn-text anim-toggle', 'aria-expanded': 'false', text: 'Übung zeigen',
+    onclick: () => {
+      if (view) {
+        view.destroy();
+        view.el.remove();
+        view = null;
+      } else {
+        try {
+          view = createAnimView(EXERCISE_ANIMS[exercise.id], { category: `cat-${exercise.category}`, label: exercise.name });
+          slot.append(view.el);
+        } catch (err) {
+          console.error(err);
+          return;
+        }
+      }
+      button.setAttribute('aria-expanded', String(Boolean(view)));
+      button.textContent = view ? 'Übung ausblenden' : 'Übung zeigen';
+    },
+  });
+  return [button, slot];
 }
 
 function exerciseView(sc, exercise) {
