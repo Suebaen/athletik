@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Animationen – Vorschau</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    /* Developer page only: not linked from the app, not cached by sw.js. */
+    .preview { max-width: 640px; margin: 0 auto; padding: 16px 12px 48px; }
+    .preview h1 { margin-bottom: 4px; }
+    .preview-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .preview-id { font: 0.8rem ui-monospace, monospace; color: var(--muted); }
+    .preview-scrub { display: grid; grid-template-columns: 1fr 5.5em; gap: 8px; align-items: center; margin-top: 6px; }
+    .preview-scrub input { width: 100%; accent-color: var(--accent); }
+    .preview-scrub output { font: 0.8rem ui-monospace, monospace; color: var(--muted); text-align: right; }
+    .preview-missing { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <main class="preview">
+    <h1>Animationen</h1>
+    <p class="muted">Entwicklerseite. Alle Übungen untereinander; der Regler hält an und springt zu einem Zeitpunkt.</p>
+    <p id="summary" class="muted"></p>
+    <div id="list"></div>
+  </main>
+  <script type="module">
+    import { EXERCISE_ANIMS } from '../js/exercise-anims.js';
+    import { createAnimView } from '../js/animview.js';
+    import { el } from '../js/ui.js';
+
+    // Names and categories from the plan, in plan order.
+    const plan = await (await fetch('../TrainingPlan.json')).json();
+    const catalog = new Map();
+    (function walk(o) {
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (o && typeof o === 'object') {
+        if (typeof o.id === 'string' && typeof o.category === 'string' && !catalog.has(o.id)) catalog.set(o.id, o);
+        Object.values(o).forEach(walk);
+      }
+    })(plan.phases);
+
+    const ids = [...new Set([...catalog.keys(), ...Object.keys(EXERCISE_ANIMS)])];
+    const missing = [...catalog.keys()].filter((id) => !EXERCISE_ANIMS[id]);
+    document.getElementById('summary').textContent =
+      `${Object.keys(EXERCISE_ANIMS).length} Animationen, ${catalog.size} Übungen im Plan` +
+      (missing.length ? ` · ohne Animation: ${missing.join(', ')}` : '');
+
+    const list = document.getElementById('list');
+    for (const id of ids) {
+      const ex = catalog.get(id);
+      const def = EXERCISE_ANIMS[id];
+      const card = el('section', { class: `card exercise cat-${ex?.category ?? ''}` },
+        el('div', { class: 'preview-head' },
+          el('h3', { text: ex?.name ?? id }),
+          el('span', { class: 'preview-id', text: id })));
+      if (!def) {
+        card.append(el('p', { class: 'preview-missing', text: 'Keine Animation' }));
+      } else {
+        try {
+          const view = createAnimView(def, { category: `cat-${ex?.category ?? ''}`, label: ex?.name ?? id });
+          const out = el('output', { text: '0 ms' });
+          const range = el('input', {
+            type: 'range', min: '0', max: String(view.duration), step: '10', value: '0', 'aria-label': 'Zeit',
+            oninput: () => { view.pause(); view.seek(Number(range.value)); out.textContent = `${range.value} ms`; },
+          });
+          card.append(view.el, el('div', { class: 'preview-scrub' }, range, out));
+          setInterval(() => {
+            if (document.activeElement === range) return;
+            range.value = String(Math.round(view.time));
+            out.textContent = `${Math.round(view.time)} ms`;
+          }, 100);
+        } catch (err) {
+          card.append(el('p', { class: 'preview-missing', text: `Fehler: ${err.message}` }));
+          console.error(id, err);
+        }
+      }
+      list.append(card);
+    }
+  </script>
+</body>
+</html>

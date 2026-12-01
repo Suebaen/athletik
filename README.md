@@ -7,6 +7,7 @@ Läuft komplett auf dem iPhone, ohne Server, ohne Login. Alle Daten bleiben auf 
 
 - **Heute:** Phase, „Woche X von Y“, Deload-Hinweis, Testtag-Banner und die Einheit des Tages.
 - **Sätze protokollieren:** Wiederholungen bzw. Sekunden, Gewicht und Haken. Alles wird sofort gespeichert. Das Gewicht wird mit dem zuletzt eingetragenen Wert vorausgefüllt.
+- **Übung zeigen:** Unter jeder Übung im Tagesplan zeigt eine kurze Animation mit Strichfigur (Seitenansicht), wie die Übung geht, mit passender Beschriftung zur jeweiligen Phase (z. B. „Hüfte nach hinten und unten“). Mit **Pause**/**Abspielen** und **Zeitlupe**. Läuft nur, solange sie sichtbar ist, funktioniert offline und im Dark Mode. Ist „Bewegung reduzieren“ eingeschaltet, startet sie angehalten.
 - **Pausentimer:** startet nach jedem abgehakten Satz und läuft auch korrekt weiter, wenn die App im Hintergrund war. Der Bildschirm bleibt während der Pause an.
 - **Plan:** Phasen → Wochen → Tage. Vergangene Tage lassen sich nachtragen.
 - **Tests:** CMJ, Anlauf-Reichhöhe und Standweitsprung (bester von 3 Versuchen), mit Verlaufsdiagramm und 75-cm-Ziellinie.
@@ -33,7 +34,7 @@ In Safari zeigt **Entwickler → Responsive Design-Modus** die iPhone-Ansicht. (
 > - In Chrome: Entwicklertools → Application → Service Workers → „Update on reload“ anhaken.
 > - In Safari: Entwickler → Cache-Speicher leeren und Website-Daten löschen.
 
-**Unit-Tests** (Planlogik, Validierung, Timer, Diagramme). Einmalig Node.js installieren, dann die Tests starten:
+**Unit-Tests** (Planlogik, Validierung, Timer, Diagramme, Animationen). Einmalig Node.js installieren, dann die Tests starten:
 
 ```bash
 brew install node
@@ -165,11 +166,27 @@ js/svgchart.js          Selbst gezeichnete SVG-Diagramme
 js/timerstate.js        Reine Timer-Berechnung (Zeitstempel)
 js/timer.js             Timer-Oberfläche, Wake Lock, Ton
 js/jump.js              Reine Sprung-Mathematik: Flugzeit → Höhe, Bildrate, Bildschritte
+js/anim.js              Reine Animations-Engine: Skelett, IK, Keyframes → SVG-Formen pro Bild
+js/exercise-anims.js    Animationen aller Übungen (Schlüssel = Übungs-ID im Plan)
+js/animview.js          Animation im DOM: SVG aufbauen, abspielen, Pause, Zeitlupe
 js/db.js, js/logs.js    IndexedDB-Speicher
 js/views/…              Bildschirme (Heute/Tag, Plan, Tests, Messen, Verlauf, Mehr)
 tests/                  Unit-Tests für node --test
+dev/anim-preview.html   Entwicklerseite: alle Animationen untereinander (nicht in der App verlinkt)
 package.json            Nur für node --test (keine Abhängigkeiten)
 ```
+
+## Übungs-Animationen
+
+Die Animationen sind kein GIF und kein Video, sondern werden aus wenigen Keyframes pro Übung in SVG berechnet
+(ein paar KB, offline verfügbar, scharf in jeder Größe, Farben folgen dem Dark Mode).
+
+- **Neue Übung im Plan:** Hat eine Übungs-ID keine Animation, erscheint der Knopf „Übung zeigen“ einfach nicht.
+- **Animation ändern oder ergänzen:** in `js/exercise-anims.js`. Das Format steht oben in `js/anim.js`.
+- **Ansehen:** lokal den Server starten (siehe oben) und `http://localhost:8000/dev/anim-preview.html` öffnen.
+  Der Regler unter jeder Animation springt zu einem Zeitpunkt, um einzelne Bilder zu prüfen.
+- `node --test` prüft u. a., dass jede Übung im Plan eine Animation hat, die Gliedmaßen ihre Länge behalten,
+  Knie und Ellbogen nicht falsch herum knicken, nichts im Boden versinkt und fixierte Füße nicht rutschen.
 
 ## Messen: Sprunghöhe per Video
 
